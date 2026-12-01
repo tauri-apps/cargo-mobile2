@@ -29,7 +29,7 @@ use which::which;
 pub enum DetectEditorError {
     #[error("No default editor is set for \".rs\" and \".txt\"")]
     NoDefaultEditorSet,
-    #[error("An error occured while calling AssocQueryStringW: {0}")]
+    #[error("An error occurred while calling AssocQueryStringW: {0}")]
     IOError(#[source] std::io::Error),
 }
 
@@ -43,7 +43,7 @@ impl From<core::Error> for DetectEditorError {
 pub enum OpenFileError {
     #[error("Launch Failed: {0}")]
     LaunchFailed(#[source] std::io::Error),
-    #[error("An error occured while calling OS API: {0}")]
+    #[error("An error occurred while calling OS API: {0}")]
     IOError(#[source] std::io::Error),
 }
 
