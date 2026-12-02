@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.23.1]
+
+- [`9c08a68`](https://github.com/tauri-apps/cargo-mobile2/commit/9c08a685288ccf405e7b1f6f4c59043087e88a49) ([#544](https://github.com/tauri-apps/cargo-mobile2/pull/544) by [@Legend-Master](https://github.com/tauri-apps/cargo-mobile2/../../Legend-Master)) Updated `env_logger` to 0.11 for all templates
+- [`d36549a`](https://github.com/tauri-apps/cargo-mobile2/commit/d36549a44e5ebeba9139657f23a9b4d2a600930c) ([#545](https://github.com/tauri-apps/cargo-mobile2/pull/545) by [@Legend-Master](https://github.com/tauri-apps/cargo-mobile2/../../Legend-Master)) Updated tao to 0.38 and wry 0.58 in the `wry` template
+
 ## [0.23.0]
 
 - [`6033cb1`](https://github.com/tauri-apps/cargo-mobile2/commit/6033cb1b07990d4d9fa14543f5e9b3e920867882) ([#531](https://github.com/tauri-apps/cargo-mobile2/pull/531) by [@RaphaelFakhri](https://github.com/tauri-apps/cargo-mobile2/../../RaphaelFakhri)) Detect Android devices whose `adb devices` serial contains spaces, such as devices paired over wireless debugging.
