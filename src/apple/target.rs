@@ -89,7 +89,7 @@ impl Reportable for CheckError {
 pub enum CompileLibError {
     #[error(transparent)]
     VersionCheckFailed(VersionCheckError),
-    #[error("Failed to run `cargo build`: {0}")]
+    #[error("Failed to run `cargo rustc`: {0}")]
     CargoBuildFailed(std::io::Error),
 }
 
@@ -97,7 +97,7 @@ impl Reportable for CompileLibError {
     fn report(&self) -> Report {
         match self {
             Self::VersionCheckFailed(err) => err.report(),
-            Self::CargoBuildFailed(err) => Report::error("Failed to run `cargo build`", err),
+            Self::CargoBuildFailed(err) => Report::error("Failed to run `cargo rustc`", err),
         }
     }
 }
@@ -448,8 +448,9 @@ impl<'a> Target<'a> {
     ) -> Result<(), CompileLibError> {
         // Force color when running from CLI
         let color = if force_color { "always" } else { "auto" };
-        self.cargo(config, metadata, "build")
+        self.cargo(config, metadata, "rustc")
             .map_err(CompileLibError::VersionCheckFailed)?
+            .with_crate_type("staticlib")
             .with_verbose(noise_level.pedantic())
             .with_release(profile.release())
             .build(env)

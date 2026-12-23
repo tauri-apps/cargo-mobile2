@@ -26,10 +26,7 @@ pub enum CargoMode {
 
 impl fmt::Display for CargoMode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            CargoMode::Check => write!(f, "check"),
-            CargoMode::Build => write!(f, "build"),
-        }
+        f.write_str(self.as_str())
     }
 }
 
@@ -37,7 +34,7 @@ impl CargoMode {
     pub fn as_str(&self) -> &'static str {
         match self {
             CargoMode::Check => "check",
-            CargoMode::Build => "build",
+            CargoMode::Build => "rustc",
         }
     }
 }
@@ -46,7 +43,7 @@ impl CargoMode {
 pub enum CompileLibError {
     #[error("Failed to locate required build tool: {0}")]
     MissingTool(ndk::MissingToolError),
-    #[error("`Failed to run `cargo {mode}`: {cause}")]
+    #[error("Failed to run `cargo {mode}`: {cause}")]
     CargoFailed {
         mode: CargoMode,
         cause: std::io::Error,
@@ -71,7 +68,7 @@ pub enum SymlinkLibsError {
     RequiredLibsFailed(ndk::RequiredLibsError),
     #[error("Failed to locate \"libc++_shared.so\": {0}")]
     LibcxxSharedPathFailed(ndk::MissingToolError),
-    #[error("Library artifact not found at {path}. Make sure your Cargo.toml file has a [lib] block with `crate-type = [\"staticlib\", \"cdylib\", \"rlib\"]`")]
+    #[error("Android shared library not found at {path}")]
     LibNotFound { path: PathBuf },
 }
 
@@ -235,7 +232,12 @@ impl<'a> Target<'a> {
         // Force color, since gradle would otherwise give us uncolored output
         // (which Android Studio makes red, which is extra gross!)
         let color = if force_color { "always" } else { "auto" };
-        CargoCommand::new(mode.as_str())
+        let command = CargoCommand::new(mode.as_str());
+        let command = match mode {
+            CargoMode::Check => command,
+            CargoMode::Build => command.with_crate_type("cdylib"),
+        };
+        command
             .with_verbose(noise_level.pedantic())
             .with_package(Some(config.app().name()))
             .with_manifest_path(Some(config.app().manifest_path()))

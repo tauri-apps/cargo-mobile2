@@ -218,7 +218,7 @@ impl Reportable for Error {
             Self::CompileLibFailed(err) => err.report(),
             Self::PodCommandFailed(err) => Report::error("pod command failed", err),
             Self::CopyLibraryFailed(err) => Report::error("Failed to copy static library to Xcode Project", err),
-            Self::LibNotFound { path } => Report::error("Library artifact not found", format!("Library not found at {}. Make sure your Cargo.toml file has a [lib] block with `crate-type = [\"staticlib\", \"cdylib\", \"rlib\"]`", path.display())),
+            Self::LibNotFound { path } => Report::error("Library artifact not found", format!("Static library not found at {}", path.display())),
         }
     }
 }
