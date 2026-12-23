@@ -5,6 +5,7 @@ use crate::{env::ExplicitEnv, DuctExpressionExt};
 #[derive(Debug)]
 pub struct CargoCommand<'a> {
     subcommand: &'a str,
+    crate_type: Option<&'a str>,
     verbose: bool,
     package: Option<&'a str>,
     manifest_path: Option<PathBuf>,
@@ -19,6 +20,7 @@ impl<'a> CargoCommand<'a> {
     pub fn new(subcommand: &'a str) -> Self {
         Self {
             subcommand,
+            crate_type: None,
             verbose: Default::default(),
             package: Default::default(),
             manifest_path: Default::default(),
@@ -72,6 +74,11 @@ impl<'a> CargoCommand<'a> {
         self
     }
 
+    pub fn with_crate_type(mut self, crate_type: &'a str) -> Self {
+        self.crate_type = Some(crate_type);
+        self
+    }
+
     pub fn build(self, env: &impl ExplicitEnv) -> duct::Expression {
         let mut args = vec![self.subcommand.to_owned()];
         if self.verbose {
@@ -107,9 +114,14 @@ impl<'a> CargoCommand<'a> {
             let features = features.join(" ");
             args.extend_from_slice(&["--features".into(), features.as_str().to_string()]);
         }
-        if let Some(a) = self.args {
-            args.extend_from_slice(a);
+        let extra = self.args.unwrap_or_default();
+        if let Some(crate_type) = self.crate_type {
+            if !extra.iter().any(|arg| arg == "--lib") {
+                args.push("--lib".into());
+            }
+            args.extend_from_slice(&["--crate-type".to_owned(), crate_type.to_owned()]);
         }
+        args.extend_from_slice(extra);
         if self.release {
             args.push("--release".into());
         }

@@ -7,9 +7,6 @@ edition = "2024"
 [package.metadata.cargo-apple.ios]
 frameworks = ["AudioToolbox"]
 
-[lib]
-crate-type = ["staticlib", "cdylib", "rlib"]
-
 [[bin]]
 name = "{{app.name}}-desktop"
 path = "gen/bin/desktop.rs"
